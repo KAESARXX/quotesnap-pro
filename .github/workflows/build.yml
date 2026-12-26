@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:
   build:
@@ -351,7 +351,7 @@ jobs:
             exit 1
           fi
 
-          (cd android && ./gradlew bundleRelease assembleRelease --no-daemon -x lintVitalRelease -x lintVitalAnalyzeRelease)
+          (cd android && ./gradlew bundleRelease assembleRelease --no-daemon)
           cp android/app/build/outputs/bundle/release/*.aab out_aab/QuoteSnap-Pro-PlayStore.aab
           cp android/app/build/outputs/apk/release/*.apk out_apk/QuoteSnap-Pro-Release.apk
 
