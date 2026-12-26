@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>QuoteSnap Pro</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <header class="app-header">
+    <div>
+      <div class="app-title">QuoteSnap <span class="accent">Pro</span></div>
+      <div class="app-sub" data-i18n="appSub">Estimates • Area Sketch • Invoices PDF</div>
+    </div>
+    <div id="headerCompanyBadge" class="company-pill">PRO</div>
+  </header>
+
+  <main class="container">
+
+    <!-- TAB 1: DOCUMENT BUILDER -->
+    <section id="tabBuilder" class="tab-view active">
+
+      <!-- Document Type, Number & Date -->
+      <div class="card">
+        <div class="section-title" data-i18n="secDocInfo">1. Document Details</div>
+        <label class="field-label" for="docTypeSelect" data-i18n="lblDocType">Document Type</label>
+        <select id="docTypeSelect" class="input-ctrl">
+          <option value="quote" data-i18n="optQuote">📄 Estimate / Quote</option>
+          <option value="invoice" data-i18n="optInvoice">🧾 Invoice / Proforma</option>
+          <option value="workorder" data-i18n="optWorkOrder">🛠️ Installation / Delivery Sign-off</option>
+        </select>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="docNumberInput" data-i18n="lblDocNum">Document #</label>
+            <input type="text" id="docNumberInput" class="input-ctrl" value="2026-001" />
+          </div>
+          <div>
+            <label class="field-label" for="docDateInput" data-i18n="lblDocDate">Date</label>
+            <input type="date" id="docDateInput" class="input-ctrl" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Client Details -->
+      <div class="card">
+        <div class="section-title" data-i18n="secClient">2. Client Information</div>
+        <label class="field-label" for="clientSavedSelect" data-i18n="lblSavedClients">Quick Pick Saved Client</label>
+        <select id="clientSavedSelect" class="input-ctrl">
+          <option value="" data-i18n="optNewClient">+ New Client</option>
+        </select>
+
+        <label class="field-label" for="clientNameInput" data-i18n="lblClientName">Client / Company Name *</label>
+        <input type="text" id="clientNameInput" class="input-ctrl" placeholder="Rossi SRL / John Smith" />
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="clientTaxInput" data-i18n="lblClientTax">VAT / Tax ID / Address</label>
+            <input type="text" id="clientTaxInput" class="input-ctrl" placeholder="VAT / Street, City" />
+          </div>
+          <div>
+            <label class="field-label" for="clientPhoneInput" data-i18n="lblClientPhone">Phone / Email</label>
+            <input type="text" id="clientPhoneInput" class="input-ctrl" placeholder="+39... / mail@..." />
+          </div>
+        </div>
+        <button id="btnSaveClientQuick" class="btn btn-outline" data-i18n="btnSaveClient">💾 Save Client to Address Book</button>
+      </div>
+
+      <!-- Add Line Item (Standard OR LxH Area & Sketch Calculator) -->
+      <div class="card">
+        <div class="section-title" data-i18n="secAddItem">3. Add Product / Service / Measurement</div>
+
+        <label class="field-label" for="catalogSavedSelect" data-i18n="lblSavedCatalog">Load from Saved Price List</label>
+        <select id="catalogSavedSelect" class="input-ctrl">
+          <option value="" data-i18n="optCustomItem">+ Custom Item</option>
+        </select>
+
+        <div class="mode-switch">
+          <button type="button" id="itemModeStandardBtn" class="mode-btn active" data-i18n="modeStd">Standard Qty × Price</button>
+          <button type="button" id="itemModeMeasureBtn" class="mode-btn" data-i18n="modeLxH">📐 Width × Height (m² + Sketch)</button>
+        </div>
+
+        <!-- L x H Technical Sketch & Area Box -->
+        <div id="measureBox" class="measure-panel" style="display:none;">
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="measShapeSelect" data-i18n="lblShape">Technical Sketch Type</label>
+              <select id="measShapeSelect" class="input-ctrl">
+                <option value="win2" data-i18n="shapeWin2">Window — 2 Leaves</option>
+                <option value="win1" data-i18n="shapeWin1">Window — 1 Leaf</option>
+                <option value="slide2" data-i18n="shapeSlide">Sliding Patio Door</option>
+                <option value="door1" data-i18n="shapeDoor">Entrance / Interior Door</option>
+                <option value="wall" data-i18n="shapeWall">Surface / Floor / Wall (m²)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="measUnitSelect" data-i18n="lblUnit">Measurement Unit</label>
+              <select id="measUnitSelect" class="input-ctrl">
+                <option value="cm">cm (ex. 120 × 140)</option>
+                <option value="mm">mm (ex. 1200 × 1400)</option>
+                <option value="m">m (ex. 1.20 × 1.40)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="measWidthInput" data-i18n="lblWidth">Width (L)</label>
+              <input type="number" id="measWidthInput" class="input-ctrl" value="120" step="any" />
+            </div>
+            <div>
+              <label class="field-label" for="measHeightInput" data-i18n="lblHeight">Height (H)</label>
+              <input type="number" id="measHeightInput" class="input-ctrl" value="140" step="any" />
+            </div>
+          </div>
+
+          <div class="sketch-preview-row">
+            <div id="measSvgPreview" class="svg-box"></div>
+            <div id="measLiveArea" class="area-readout">1.68 m²</div>
+          </div>
+        </div>
+
+        <label class="field-label" for="itemDescInput" data-i18n="lblItemDesc">Item Description *</label>
+        <input type="text" id="itemDescInput" class="input-ctrl" placeholder="Ex: PVC Window 5-chamber / Painting / Installation" />
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="itemQtyInput" data-i18n="lblQty">Pieces / Qty</label>
+            <input type="number" id="itemQtyInput" class="input-ctrl" value="1" min="0.01" step="any" />
+          </div>
+          <div>
+            <label class="field-label" for="itemUnitPriceInput" data-i18n="lblUnitPrice">Unit Price (or Price per m²)</label>
+            <input type="number" id="itemUnitPriceInput" class="input-ctrl" placeholder="0.00" step="any" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" id="btnSaveCatalogItem" class="btn btn-outline" data-i18n="btnSaveCat">⭐ Save to Price List</button>
+          <button type="button" id="btnAddItem" class="btn btn-blue" data-i18n="btnAddLine">+ ADD TO DOCUMENT</button>
+        </div>
+      </div>
+
+      <!-- Current Items & Totals -->
+      <div class="card">
+        <div class="section-title" data-i18n="secItemsList">4. Items & Totals</div>
+        <div id="currentItemsList" class="items-container"></div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label class="field-label" for="docDiscountInput" data-i18n="lblDiscount">Discount (%)</label>
+            <input type="number" id="docDiscountInput" class="input-ctrl" value="0" min="0" max="100" step="any" />
+          </div>
+          <div>
+            <label class="field-label" for="docTaxRateInput" data-i18n="lblTaxRate">VAT / Tax (%)</label>
+            <input type="number" id="docTaxRateInput" class="input-ctrl" value="22" min="0" max="100" step="any" />
+          </div>
+        </div>
+
+        <label class="field-label" for="docNotesInput" data-i18n="lblNotes">Notes / Delivery & Payment Terms</label>
+        <textarea id="docNotesInput" class="input-ctrl" rows="2" placeholder="Valid 30 days. 50% deposit on order confirmation."></textarea>
+
+        <div class="totals-box">
+          <div class="tot-row"><span data-i18n="totSub">Subtotal:</span> <strong id="valSubtotal">0.00 €</strong></div>
+          <div class="tot-row"><span data-i18n="totDisc">Discount:</span> <strong id="valDiscountAmt">-0.00 €</strong></div>
+          <div class="tot-row"><span data-i18n="totTax">VAT / Tax:</span> <strong id="valTaxAmt">0.00 €</strong></div>
+          <div class="tot-row grand"><span data-i18n="totGrand">TOTAL:</span> <strong id="valGrandTotal">0.00 €</strong></div>
+        </div>
+      </div>
+
+      <!-- On-Screen Touch Client Signature -->
+      <div class="card">
+        <div class="sig-header">
+          <div>
+            <div class="section-title" style="margin-bottom:2px;" data-i18n="secSignature">5. Client Finger Signature</div>
+            <div class="small-muted" data-i18n="sigHint">Optional — Sign on screen to embed in PDF</div>
+          </div>
+          <button type="button" id="btnClearSig" class="chip-btn" data-i18n="btnClearSig">Clear</button>
+        </div>
+        <canvas id="sigCanvas" width="600" height="190" class="sig-pad"></canvas>
+      </div>
+
+      <!-- Generate PDF & Save Actions -->
+      <button type="button" id="btnGeneratePdf" class="btn btn-primary-lg" data-i18n="btnCreatePdf">
+        📄 CREATE & SHARE PDF NOW
+      </button>
+      <div class="grid-2" style="margin-top:10px;margin-bottom:14px;">
+        <button type="button" id="btnSaveDocOnly" class="btn btn-outline" data-i18n="btnSaveDraft">💾 Save to Archive</button>
+        <button type="button" id="btnResetBuilder" class="btn btn-danger-soft" data-i18n="btnNewReset">🔄 New / Reset</button>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: ARCHIVE, STATUS TRACKER & REVENUE KPIs -->
+    <section id="tabHistory" class="tab-view">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div id="kpiTotalQuoted" class="kpi-val cyan">0 €</div>
+          <div class="kpi-lbl" data-i18n="kpiQuotedLbl">TOTAL QUOTED</div>
+        </div>
+        <div class="kpi-card">
+          <div id="kpiTotalPaid" class="kpi-val green">0 €</div>
+          <div class="kpi-lbl" data-i18n="kpiPaidLbl">PAID REVENUE</div>
+        </div>
+        <div class="kpi-card">
+          <div id="kpiPendingCount" class="kpi-val amber">0</div>
+          <div class="kpi-lbl" data-i18n="kpiOpenLbl">OPEN DOCS</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sig-header" style="margin-bottom:10px;">
+          <div class="section-title" style="margin-bottom:0;" data-i18n="histTitle">Saved Documents & Invoices</div>
+          <button type="button" id="btnExportCsvHistory" class="chip-btn green-chip" data-i18n="btnCsvExport">📊 Excel CSV</button>
+        </div>
+
+        <input type="text" id="historySearchInput" class="input-ctrl" placeholder="Search client or number..." />
+
+        <select id="historyFilterSelect" class="input-ctrl" style="margin-bottom:0;">
+          <option value="ALL" data-i18n="optFilterAll">All Documents</option>
+          <option value="quote" data-i18n="optQuote">Estimates / Quotes</option>
+          <option value="invoice" data-i18n="optInvoice">Invoices / Proforma</option>
+          <option value="workorder" data-i18n="optWorkOrder">Work Orders</option>
+          <option value="PAID" data-i18n="optFilterPaid">✓ Paid Only</option>
+          <option value="OPEN" data-i18n="optFilterOpen">⏳ Pending Only</option>
+        </select>
+      </div>
+
+      <div id="historyListContainer"></div>
+    </section>
+
+    <!-- TAB 3: COMPANY BRANDING, LOGO, CURRENCY & LANGUAGE -->
+    <section id="tabCompany" class="tab-view">
+      <div class="card">
+        <div class="section-title" data-i18n="compTitle">Company Profile & PDF Branding</div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="langSelect" data-i18n="lblLang">App & PDF Language</label>
+            <select id="langSelect" class="input-ctrl">
+              <option value="en">🇬🇧 English</option>
+              <option value="it">🇮🇹 Italiano</option>
+              <option value="fr">🇫🇷 Français</option>
+              <option value="de">🇩🇪 Deutsch</option>
+              <option value="pl">🇵🇱 Polski</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="currencySelect" data-i18n="lblCurrency">Currency</label>
+            <select id="currencySelect" class="input-ctrl">
+              <option value="€">€ (EUR)</option>
+              <option value="$">$ (USD)</option>
+              <option value="£">£ (GBP)</option>
+              <option value="PLN">PLN (zł)</option>
+              <option value="CHF">CHF</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="field-label" for="compNameInput" data-i18n="lblCompName">Your Business / Company Name</label>
+        <input type="text" id="compNameInput" class="input-ctrl" placeholder="Ex: Alfa Windows & Construction SRL" />
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="compTaxInput" data-i18n="lblCompTax">Your VAT / Tax ID (P.IVA / NIP)</label>
+            <input type="text" id="compTaxInput" class="input-ctrl" placeholder="IT01234567890" />
+          </div>
+          <div>
+            <label class="field-label" for="compDefaultTaxInput" data-i18n="lblCompDefTax">Default VAT (%)</label>
+            <input type="number" id="compDefaultTaxInput" class="input-ctrl" value="22" step="any" />
+          </div>
+        </div>
+
+        <label class="field-label" for="compAddressInput" data-i18n="lblCompAddr">Business Address</label>
+        <input type="text" id="compAddressInput" class="input-ctrl" placeholder="Street, ZIP, City" />
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="compPhoneInput" data-i18n="lblCompPhone">Phone / WhatsApp</label>
+            <input type="text" id="compPhoneInput" class="input-ctrl" placeholder="+39..." />
+          </div>
+          <div>
+            <label class="field-label" for="compEmailInput" data-i18n="lblCompEmail">Business Email</label>
+            <input type="email" id="compEmailInput" class="input-ctrl" placeholder="info@company.com" />
+          </div>
+        </div>
+
+        <label class="field-label" for="compBankInput" data-i18n="lblCompBank">Bank IBAN / Payment Footer on PDF</label>
+        <input type="text" id="compBankInput" class="input-ctrl" placeholder="IBAN: IT00... / Bank Name" />
+
+        <label class="field-label" for="compLogoInput" data-i18n="lblCompLogo">Company Logo (Printed on PDF Header)</label>
+        <input type="file" id="compLogoInput" accept="image/*" class="input-ctrl" />
+        <div class="logo-preview-wrap">
+          <img id="compLogoPreview" alt="Logo" style="display:none;max-height:64px;border-radius:8px;" />
+          <button type="button" id="btnRemoveLogo" class="chip-btn" style="display:none;" data-i18n="btnRemoveLogo">Remove Logo</button>
+        </div>
+
+        <button type="button" id="btnSaveCompany" class="btn btn-primary-lg" style="margin-top:12px;" data-i18n="btnSaveComp">
+          ✓ SAVE COMPANY PROFILE
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-target="tabBuilder">
+      <span>📝</span>
+      <span data-i18n="navBuilder">Create PDF</span>
+    </button>
+    <button class="nav-btn" data-target="tabHistory">
+      <span>📊</span>
+      <span data-i18n="navHistory">Archive & Sales</span>
+    </button>
+    <button class="nav-btn" data-target="tabCompany">
+      <span>🏢</span>
+      <span data-i18n="navCompany">My Company</span>
+    </button>
+  </nav>
+
+  <script src="i18n.js"></script>
+  <script src="pdf-engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
